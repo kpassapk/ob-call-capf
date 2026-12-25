@@ -1,0 +1,27 @@
+#+TITLE: Devops tools
+#+CATEGORY: work
+#+TARGET: ob_call_capf ~/src/github.com/kpassapk/ob-call-capf
+#+TARGET: devops_el ~/src/github.com/kpassapk/devops.el
+#+TARGET: forge ~/src/github.com/atomstream/forge
+
+* TODO Devops tools per heading                                :ob_call_capf:
+:PROPERTIES:
+:BRANCH:   devops-tools-per-heading
+:BASE:     main
+:REPO:     ~/src/github.com/kpassapk/ob-call-capf
+:ID:       C2FD669B-981F-4789-9F3B-8622AD967108
+:END:
+
+[[target:devops_el]] loads tools per heading
+
+** Example
+:PROPERTIES:
+:TOOLS:    [[target:forge:tools.org]]
+:END:
+
+This heading loads tools from the forge target. 
+
+** Problem
+
+In the heading above, when I wirte =#+call:= and then =<TAB>=, I would like the completions to show those tools.
+
