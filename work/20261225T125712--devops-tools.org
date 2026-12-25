@@ -4,17 +4,20 @@
 #+TARGET: devops_el ~/src/github.com/kpassapk/devops.el
 #+TARGET: forge ~/src/github.com/atomstream/forge
 
-* TODO Devops tools per heading                                :ob_call_capf:
+* Devops tools per heading                                     :ob_call_capf:
 :PROPERTIES:
 :BRANCH:   devops-tools-per-heading
 :BASE:     main
 :REPO:     ~/src/github.com/kpassapk/ob-call-capf
 :ID:       C2FD669B-981F-4789-9F3B-8622AD967108
 :END:
+:LOGBOOK:
+CLOCK: [2026-12-25 Fri 13:08]--[2026-12-25 Fri 13:25] =>  0:17
+:END:
 
 [[target:devops_el]] loads tools per heading
 
-** Example
+** Example heading
 :PROPERTIES:
 :TOOLS:    [[target:forge:tools.org]]
 :END:
@@ -23,5 +26,37 @@ This heading loads tools from the forge target.
 
 ** Problem
 
-In the heading above, when I wirte =#+call:= and then =<TAB>=, I would like the completions to show those tools.
+In the heading above, when I wirte =#+call:= and then =<TAB>=, I would like the completions to show those tools,
+so that 
 
+** Cause
+
+Cause: =devops-lob= adds the =:TOOLS:= blocks only while a name is looked up to run it (advice on three Org functions). =ob-call-capf= reads just the buffer and =org-babel-library-of-babel=, so it never sees them.
+
+** Proposal
+
+Add a variable such as =ob-call-capf-entries-functions=, each returning extra LOB-style entries at point. devops.el adds one that returns the heading's tools.
+
+* TODO Add capf-entries-functions                              :ob_call_capf:
+:PROPERTIES:
+:BRANCH:   add-capf-entries-functions
+:BASE:     main
+:REPO:     ~/src/github.com/kpassapk/ob-call-capf
+:ID:       7F53750F-C28E-4DAA-A359-90D517CB10CA
+:END:
+
+Implement [[*Devops tools per heading]]
+
+Add a variable such as =ob-call-capf-entries-functions=, each returning extra LOB-style entries at point
+
+* TODO Add capf-entry-function                                    :devops_el:
+:PROPERTIES:
+:BRANCH:   add-capf-entry-function
+:BASE:     main
+:REPO:     ~/src/github.com/kpassapk/devops.el
+:ID:       DDB5F662-E423-4A28-A0BE-3CFE713FBA49
+:END:
+
+Implement [[*Devops tools per heading]] 
+
+Adds a =capf-entry-function= that returns the heading's tools
