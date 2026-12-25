@@ -8,8 +8,8 @@ Completion at point for Org Babel calls.
 - Inside the call's parentheses, completes the block's `:var` argument names.
 - Candidates are annotated with their signature and language:
   `add (x=1, y=2)  emacs-lisp`.
-- Buffer blocks have completion kind `function` and LOB entries `module`,
-  so icon packages (kind-icon, Company) tell them apart.
+- Buffer blocks have completion kind `function` and all other entries
+  `module`, so icon packages (kind-icon, Company) tell them apart.
 - The block body is shown as documentation (`corfu-popupinfo`, Company
   doc buffer), and buffer blocks expose a jump location.
 - Choosing a name inserts `()` and leaves point inside; choosing an
@@ -46,6 +46,23 @@ with other sources:
             (setq-local completion-at-point-functions
                         (list (cape-capf-super #'ob-call-capf #'cape-dabbrev)))))
 ```
+
+## Extra entries
+
+`ob-call-capf-entries-functions` lets another package offer callables that
+are neither in the buffer nor in the Library of Babel, such as the tools
+of the current heading. Each function is called with no arguments, at
+point, and returns a list shaped like `org-babel-library-of-babel`:
+
+```elisp
+(defun my-entries ()
+  '((deploy "sh" "echo $env" ((:var . "env=\"prod\"")))))
+
+(add-hook 'ob-call-capf-entries-functions #'my-entries)
+```
+
+Buffer blocks shadow these entries, and these shadow the Library of Babel.
+A function that signals an error is reported in the echo area and skipped.
 
 ## Development
 
