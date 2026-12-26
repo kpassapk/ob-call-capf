@@ -102,9 +102,71 @@ Implement [[*Devops tools per heading]]
 Adds a =capf-entry-function= that returns the heading's tools
 
 ** Result
-Branch =add-capf-entry-function=, on =main=:
-- fd4088c devops-lob: offer the heading's tools to completion
+Branch =add-capf-entry-function=, on =main= (dce16b9):
+- b4cd24f devops-lob: offer the heading's tools to completion
 
-=devops-lob-capf-entries= returns the =:TOOLS:= of the heading at point, in the form of =org-babel-library-of-babel=. =devops-lob-mode= adds it to =ob-call-capf-entries-functions= and removes it when turned off. ob-call-capf is not required. A tools file that can't be read gives a message and no tools, so completion keeps working.
+With =devops-lob-mode= on, =devops-lob-capf-entries= is on =ob-call-capf-entries-functions=, so
+=<TAB>= after =#+call:= offers the heading's =:TOOLS:=. A tools file that can't be read gives a message, and completion carries on.
 
-=make compile= is clean and =make test= passes (180 tests).
+** Land
+
+#+begin_src sh
+  aa bundle land --apply --id=DDB5F662
+#+end_src
+
+#+RESULTS:
+: == add-capf-entry-function (new)
+: b4cd24f devops-lob: offer the heading's tools to completion
+: 
+:  README.md      |  2 ++
+:  devops-lob.el  | 21 ++++++++++++++++++++-
+:  devops-test.el | 39 +++++++++++++++++++++++++++++++++++++++
+:  3 files changed, 61 insertions(+), 1 deletion(-)
+: 
+: moved add-capf-entry-function: (new) -> b4cd24f
+
+
+#+begin_src sh
+  aa bundle checkout --id=DDB5F662
+#+end_src
+
+#+RESULTS:
+: /Users/kyle/src/github.com/kpassapk/devops.el_add-capf-entry-function
+
+#+TARGET: checkout_DDB5F662 ~/src/github.com/kpassapk/devops.el_add-capf-entry-function
+
+** Try                                                    :checkout_DDB5F662:
+
+Load =devops-lob.el= from checkout
+
+#+name: load-devops-lob-from-checkout
+#+begin_src emacs-lisp
+(let ((file (expand-file-name "~/src/github.com/kpassapk/devops.el_add-capf-entry-function/devops-lob.el")))
+  (load file nil t)
+  (devops-lob-mode -1)
+  (devops-lob-mode 1)
+  (list (symbol-file 'devops-lob-capf-entries 'defun)
+        ob-call-capf-entries-functions))
+#+end_src
+
+#+RESULTS: load-devops-lob-from-checkout
+| /Users/kyle/src/github.com/kpassapk/devops.el_add-capf-entry-function/devops-lob.el | (devops-lob-capf-entries) |
+
+Type =call=, =<TAB>=, =<TAB>=
+#+call: 
+
+✅ The completions show up
+
+** PR
+
+Run this first: it pushes the branch to GitHub, which =pr-create= needs.
+
+#+call: git-push()
+
+#+RESULTS:
+: branch 'add-capf-entry-function' set up to track 'origin/add-capf-entry-function'.
+
+#+call: pr-create()
+
+#+RESULTS:
+https://github.com/kpassapk/devops.el/pull/52
