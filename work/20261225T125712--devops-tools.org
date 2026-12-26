@@ -88,7 +88,7 @@ aa bundle land --apply --id=7F53750F
 #+RESULTS:
 https://github.com/kpassapk/ob-call-capf/pull/1
 
-* TODO Add capf-entry-function                                    :devops_el:
+* Add capf-entry-function                                         :devops_el:
 :PROPERTIES:
 :BRANCH:   add-capf-entry-function
 :BASE:     main
