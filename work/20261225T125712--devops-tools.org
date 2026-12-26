@@ -170,3 +170,27 @@ Run this first: it pushes the branch to GitHub, which =pr-create= needs.
 
 #+RESULTS:
 https://github.com/kpassapk/devops.el/pull/52
+
+** Video
+
+#+call: rec-start()
+
+Recorded with OBS
+
+#+call: rec-upload()
+
+#+RESULTS:
+: Uploading /Users/kyle/Movies/2026-12-26 13-06-53.mov
+: Uploading file "/Users/kyle/Movies/2026-12-26 13-06-53.mov"
+: Progress:  17.28 Mbit/s ( 2.06 MiB/s), 57904k / 58406k (99.1%) ETA   0s, Elapsed 27s
+: Upload successful! Video ID: -EG64WT-5j4
+
+** PR Comment
+:PROPERTIES:
+:VIDEO_ID: -EG64WT-5j4
+:END:
+
+#+call: rec-pr-comment()
+
+#+RESULTS:
+https://github.com/kpassapk/devops.el/pull/52#issuecomment-8101031935
