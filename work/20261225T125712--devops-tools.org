@@ -43,11 +43,50 @@ Add a variable such as =ob-call-capf-entries-functions=, each returning extra LO
 :BASE:     main
 :REPO:     ~/src/github.com/kpassapk/ob-call-capf
 :ID:       7F53750F-C28E-4DAA-A359-90D517CB10CA
+:TOOLS:    [[target:forge:tools.org]]
 :END:
 
 Implement [[*Devops tools per heading]]
 
 Add a variable such as =ob-call-capf-entries-functions=, each returning extra LOB-style entries at point
+
+
+** Result
+Branch =add-capf-entries-functions=, on =main=:
+- f77e038 Add ob-call-capf-entries-functions
+
+Each function on =ob-call-capf-entries-functions= is called at point and returns entries shaped like =org-babel-library-of-babel=. Buffer blocks shadow them, and they shadow the global library. A function that signals an error (say, an unreadable tools file) is reported and skipped.
+
+** Land
+
+#+begin_src sh
+aa bundle land --apply --id=7F53750F
+#+end_src
+
+#+RESULTS:
+: == add-capf-entries-functions (new)
+: f77e038 Add ob-call-capf-entries-functions
+: 
+:  README.md            | 21 +++++++++++++++++++--
+:  ob-call-capf-test.el | 61 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+:  ob-call-capf.el      | 52 +++++++++++++++++++++++++++++++++++++++++++---------
+:  3 files changed, 123 insertions(+), 11 deletions(-)
+: 
+: moved add-capf-entries-functions: (new) -> f77e038
+
+** Push
+
+#+call: git-push()
+
+#+RESULTS:
+: branch 'add-capf-entries-functions' set up to track 'origin/add-capf-entries-functions'.
+
+** PR
+
+#+call: pr-create()
+
+#+RESULTS:
+https://github.com/kpassapk/ob-call-capf/pull/1
 
 * TODO Add capf-entry-function                                    :devops_el:
 :PROPERTIES:
@@ -55,8 +94,17 @@ Add a variable such as =ob-call-capf-entries-functions=, each returning extra LO
 :BASE:     main
 :REPO:     ~/src/github.com/kpassapk/devops.el
 :ID:       DDB5F662-E423-4A28-A0BE-3CFE713FBA49
+:TOOLS:    [[target:forge:tools.org]]
 :END:
 
 Implement [[*Devops tools per heading]] 
 
 Adds a =capf-entry-function= that returns the heading's tools
+
+** Result
+Branch =add-capf-entry-function=, on =main=:
+- fd4088c devops-lob: offer the heading's tools to completion
+
+=devops-lob-capf-entries= returns the =:TOOLS:= of the heading at point, in the form of =org-babel-library-of-babel=. =devops-lob-mode= adds it to =ob-call-capf-entries-functions= and removes it when turned off. ob-call-capf is not required. A tools file that can't be read gives a message and no tools, so completion keeps working.
+
+=make compile= is clean and =make test= passes (180 tests).
