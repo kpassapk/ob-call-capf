@@ -28,6 +28,8 @@
 ;;
 ;; After `#+call:' or inline `call_', it completes the names of the
 ;; src blocks in the current buffer and in the Library of Babel.
+;; Other packages can offer more through
+;; `ob-call-capf-entries-functions'.
 ;; Inside the call's parentheses, it completes the block's `:var'
 ;; argument names.  Candidates are annotated with their arguments and
 ;; language; the block body is offered as documentation and buffer
@@ -44,6 +46,7 @@
 (require 'ob-core)
 (require 'ob-lob)
 (require 'org-src)
+(require 'seq)
 (require 'subr-x)
 
 (defconst ob-call-capf--name-re "[^][ \t\n()]*"
@@ -62,6 +65,18 @@ Group 1 is the name.")
 
 ;;; Candidates
 
+(defvar ob-call-capf-entries-functions nil
+  "Abnormal hook returning extra callable entries at point.
+Each function is called with no arguments in the buffer being
+completed, at point, and returns a list shaped like
+`org-babel-library-of-babel': elements (NAME LANG BODY PARAMS ...),
+NAME a symbol or a string.  Their names and arguments are completed
+along with the others.
+
+Buffer blocks shadow these entries, and these shadow the Library of
+Babel.  Among the functions, the first to return a name wins.  A
+function that signals an error is reported and skipped.")
+
 (defun ob-call-capf--vars (params)
   "Return the `:var' specs in PARAMS as (NAME . DEFAULT) pairs."
   (delq nil
@@ -75,7 +90,7 @@ Group 1 is the name.")
 
 (defun ob-call-capf--entry (info &optional location)
   "Build a candidate plist from Babel INFO and buffer LOCATION.
-Entries without a LOCATION come from the Library of Babel."
+Entries without a LOCATION are not blocks of the current buffer."
   (list :lang (nth 0 info)
         :body (nth 1 info)
         :vars (ob-call-capf--vars (nth 2 info))
@@ -103,18 +118,37 @@ Entries without a LOCATION come from the Library of Babel."
                  entries)))))
     (nreverse entries)))
 
-(defun ob-call-capf--lob-entries ()
-  "Return (NAME . PLIST) for each Library of Babel entry."
+(defun ob-call-capf--library-entries (library)
+  "Return (NAME . PLIST) for each entry of LIBRARY.
+LIBRARY is shaped like `org-babel-library-of-babel'."
   (mapcar (lambda (e)
             (cons (format "%s" (car e)) (ob-call-capf--entry (cdr e))))
-          org-babel-library-of-babel))
+          library))
+
+(defun ob-call-capf--extra-entries ()
+  "Return (NAME . PLIST) from `ob-call-capf-entries-functions'."
+  (let (entries)
+    (run-hook-wrapped
+     'ob-call-capf-entries-functions
+     (lambda (function)
+       (with-demoted-errors "ob-call-capf: %S"
+         (push (save-excursion
+                 (save-match-data
+                   (ob-call-capf--library-entries (funcall function))))
+               entries))
+       ;; Returning nil runs the remaining functions.
+       nil))
+    (apply #'append (nreverse entries))))
 
 (defun ob-call-capf--entries ()
-  "Return all callable entries; buffer blocks shadow the Library of Babel."
-  (let ((buffer (ob-call-capf--buffer-entries)))
-    (append buffer
-            (seq-remove (lambda (e) (assoc (car e) buffer))
-                        (ob-call-capf--lob-entries)))))
+  "Return all callable entries at point.
+Buffer blocks shadow those of `ob-call-capf-entries-functions',
+which shadow the Library of Babel."
+  (seq-uniq (append (ob-call-capf--buffer-entries)
+                    (ob-call-capf--extra-entries)
+                    (ob-call-capf--library-entries
+                     org-babel-library-of-babel))
+            (lambda (a b) (equal (car a) (car b)))))
 
 ;;; Name completion
 

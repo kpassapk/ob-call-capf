@@ -123,6 +123,67 @@ the end.  The Library of Babel is empty unless BODY binds it."
   (ob-call-capf-test--with-org "#+name: add"
     (should-not (ob-call-capf))))
 
+;;; Extra entries
+
+(ert-deftest ob-call-capf-test-extra-entries-precedence ()
+  (ob-call-capf-test--with-org "#+call: "
+    (let ((org-babel-library-of-babel
+           '((tool "python" "lob" nil) (lobby "python" "lob" nil)))
+          (ob-call-capf-entries-functions
+           (list (lambda ()
+                   '((tool "sh" "first" ((:var . "n=1")))
+                     (add "sh" "extra" nil)))
+                 (lambda () '(("tool" "ruby" "second" nil))))))
+      (should (equal (ob-call-capf-test--candidates)
+                     '("add" "greet" "lobby" "tool")))
+      (should (equal (ob-call-capf-test--prop :annotation-function "tool")
+                     " (n=1)  sh"))
+      (should (equal (ob-call-capf-test--prop :annotation-function "add")
+                     " (x=1, y=2)  emacs-lisp"))
+      (should (eq (ob-call-capf-test--prop :company-kind "tool") 'module)))))
+
+(ert-deftest ob-call-capf-test-extra-entries-at-point ()
+  (ob-call-capf-test--with-org "* One
+:PROPERTIES:
+:NAME_HERE: here
+:END:
+#+call: |
+* Two
+"
+    (let ((ob-call-capf-entries-functions
+           (list (lambda ()
+                   (let ((name (org-entry-get nil "NAME_HERE")))
+                     (goto-char (point-min))
+                     (and name `((,(intern name) "sh" "" nil))))))))
+      (let ((pos (point)))
+        (should (member "here" (ob-call-capf-test--candidates)))
+        (should (= (point) pos))))))
+
+(ert-deftest ob-call-capf-test-extra-entries-args ()
+  (ob-call-capf-test--with-org "#+call: tool("
+    (let ((ob-call-capf-entries-functions
+           (list (lambda () '((tool "sh" "" ((:var . "env=prod"))))))))
+      (should (equal (ob-call-capf-test--candidates) '("env"))))))
+
+(ert-deftest ob-call-capf-test-extra-entries-buffer-local ()
+  (ob-call-capf-test--with-org "#+call: "
+    (let ((ob-call-capf-entries-functions
+           (list (lambda () '((global "sh" "" nil))))))
+      (add-hook 'ob-call-capf-entries-functions
+                (lambda () '((local "sh" "" nil))) nil t)
+      (should (equal (ob-call-capf-test--candidates)
+                     '("add" "global" "greet" "local"))))))
+
+(ert-deftest ob-call-capf-test-extra-entries-error-skipped ()
+  (ob-call-capf-test--with-org "#+call: "
+    (let ((inhibit-message t)
+          (debug-on-error nil)
+          (ob-call-capf-entries-functions
+           (list (lambda () (user-error "Tools file not readable"))
+                 (lambda () '((tool "sh" "" nil))))))
+      (should (equal (ob-call-capf-test--candidates)
+                     '("add" "greet" "tool"))))))
+
 ;;; Argument completion
 
 (ert-deftest ob-call-capf-test-args ()
